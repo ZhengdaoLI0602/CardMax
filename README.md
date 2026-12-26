@@ -1,37 +1,21 @@
 # CardMax
 
-CardMax is a personal PWA for analysing monthly iCost credit-card transactions and estimating remaining high-reward spend by card and region.
+CardMax is a local iCost statement viewer. Version 0.2.0 reads one or several months from the first sheet of a manually selected XLSX or XLS file. It shows estimates and separate reward components for each transaction. Only the selected month is displayed. Other imported months still count toward shared limits.
 
-## v0.1.1 scope
+## Import and privacy
 
-- Input: iCost `.xlsx` export selected manually from Files (intended folder: `On My iPhone/CardMax`).
-- Analyse only rows where:
-  - `Ledger` is either `manhu budget` or `dogi budget`
-  - `Type = Expense`
-  - `Amount < 0`
-  - `Account 1` is in the CardMax credit-card whitelist.
-- Region classification:
-  - `CNY -> CN`
-  - `HKD -> HK`
-  - every other currency -> `OVERSEAS`
-- Merchant names are normalised before reward matching.
-- Reward rules are stored separately from application logic so they can be updated without rewriting the reward engine.
-- Real transaction files are never committed to this repository.
+Open the app, select **同步 iCost**, and choose an export. The latest eligible month opens first. A new import replaces the previous rows. Use the month selector for earlier activity. Account names and enabled cards are configured in [cards.json](config/cards.json). The current AEON Purple identifier is **AEON 5772**. MMPOWER remains disabled pending an account mapping.
 
-## Supported cards
+**核对登记日期和会籍** records reported programme dates, balances and membership status in this browser. Saving recalculates the loaded statement. It does not register for bank offers. Use opening balances only for activity missing before the start of the file. If an export is missing earlier months, a displayed balance can be incomplete.
 
-- HSBC Red
-- HSBC Pulse
-- BOCHK Chill World
-- BOCHK Go
-- AEON Purple UnionPay
-- Mox Credit
-- Hang Seng MMPOWER (planned; account mapping to be added once available)
+Workbook rows are processed in memory and are never sent to GitHub. The app loads SheetJS from its CDN. Do not commit a financial export or private registration data. Estimates cannot establish a bank's final merchant classification or posted reward.
 
-## Privacy
+## Code and checks
 
-CardMax parses the selected workbook in the browser. Real iCost workbooks and transaction data must not be committed to GitHub.
+- [rules.json](config/rules.json) holds the version, eligibility windows, caps, defaults and issuer references.
+- [ledger.js](src/ledger.js) normalises rows and [rewards.js](src/rewards.js) evaluates them in chronological order.
+- [SPEC.md](SPEC.md) describes assumptions and optional columns.
+- Run `node --test tests/*.mjs` with Node 22.12+ or 24. No packages are required.
+- Serve this folder with `python3 -m http.server 8000` for local testing. The existing GitHub Pages workflow publishes main.
 
-## Development status
-
-`v0.1.1` adds multi-ledger support so credit-card transactions from both `manhu budget` and `dogi budget` are included in the same monthly reward calculation.
+For release changes, update the active module in index.html and the asset list and cache version in sw.js. The old versioned scripts are inactive.

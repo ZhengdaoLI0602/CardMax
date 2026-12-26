@@ -1,132 +1,37 @@
-# CardMax v0.1.2 Specification
+# CardMax 0.2.0 · 2026-12-26
 
-## Goal
+## Input and assumptions
 
-CardMax converts a manually exported monthly iCost XLSX into a concise credit-card reward progress and recommendation report for Mainland China, Hong Kong, and Overseas spending.
+The first sheet must contain Date, Ledger, Type, Amount, Account 1 and Currency. Negative Expense rows in the two configured ledgers are matched to enabled iCost accounts. The AEON account name is now **AEON 5772**. Rows using a different suffix do not match. Transactions are ordered by local date, time and source row. Display sorting never reallocates rewards.
 
-## Input workflow
+CNY, HKD and other currencies retain the original CN, HK and OVERSEAS tabs. Merchant location and card reward groups can differ from the display tab. HKD is direct. Mainland Pulse and Go use the stated RMB amount under the dual currency convention. Other CNY amounts fall back to an approximate 1:1 conversion when the statement value is missing. Other currencies lacking a positive HKD equivalent are flagged and omitted from totals and limits.
 
-1. Use iCost normally.
-2. Export the current-month XLSX.
-3. Save it in `On My iPhone/CardMax`.
-4. Open CardMax and tap **同步 iCost**.
-5. Select the newest XLSX from Files.
-6. CardMax parses the workbook locally and recalculates the month from scratch.
+The following optional columns clarify otherwise ambiguous iCost data.
 
-PWA limitation: CardMax does not silently scan `On My iPhone/CardMax` in the background. File selection is a user-authorised action.
+| Column | Meaning |
+| --- | --- |
+| HKD Amount | Absolute statement equivalent, including MOP and TWD |
+| Merchant Country | Issuer location code such as HK, CN, MO, TW, JP or KR |
+| Channel | Apple Pay, UnionPay QR, physical, Alipay, WeChat Pay or other recorded payment channel |
+| Store Type | physical or online, overriding text heuristics for the store |
+| Posted Date | Posting month for Red and posting deadlines for supported promotions. The transaction date is the fallback |
+| JD Eligible | yes only for confirmed JD direct binding, self-operated eligible goods and HK/MO delivery |
+| Guru Eligible | no to exclude a row, yes to identify otherwise ambiguous physical purchases. Online, wallet and HKD exclusions still apply |
 
-## Transaction filter
+Remark, Merchant, Address and category text supply additional hints. CN Pulse and Go, HK Go and local AEON retain the established mobile assumptions unless a channel is provided. Merchant text cannot determine the actual acquirer code, registration or payment rail. Wallet payments and excluded transactions are left unpriced when the base entitlement is ambiguous. This expense-only model cannot pair later refunds. Import complete periods when checking cross-month totals. Settings are local estimates, never confirmations from an issuer.
 
-Only transactions satisfying all conditions are analysed:
+## Computation
 
-- `Ledger` is in the configured ledger whitelist: `manhu budget`, `dogi budget`
-- `Type = Expense`
-- `Amount < 0`
-- `Account 1` exists in `config/cards.json` and is enabled
+The source links for each card are in config/rules.json. Base rewards, extra rewards, fee reimbursements, net fees and miles are kept separate. Each cash estimate is gross rewards less net fees. Miles are never assigned an invented cash value. Limits use the applicable period, irrespective of the visible tab. Missing months, unknown FX, per-transaction rounding and late posting can change the final result.
 
-All qualifying credit-card transactions from the enabled ledgers are pooled into the same monthly reward calculation. Examples intentionally excluded: Alipay, WechatPay, BOC debit cards and all other non-whitelisted accounts.
+- **Go Diamond** uses monthly extra pools for Q3 and one shared HK$300 equivalent pool for Q4 including participating overseas spending. Q4 registration month and the overseas physical fee offer are independent. The designated merchant bucket has priority over mobile rewards. JD needs explicit eligibility. The monthly ordinary mobile calculation applies outside the registered enhanced programme during H2.
+- **HSBC** combines eligible Red and Pulse activity for mainland dining and Travel Guru. The H2 dining start defaults to the start of the previously registered offer. Clear it or set the actual registration date if different. The profile assigns no extra world points by default. Other HSBC cards outside the whitelist are not included.
+- **Travel Guru** starts disabled. It uses the supplied active tier and effective dates rather than inferring upgrades. The opening reward belongs to the same tier. GO considers a rolling three-calendar-month period. The transactions contributing to its first successful window are included. The unlocked flag is for an already qualified opening period. Only eligible non-HKD physical transactions count. Stacking is an estimate subject to separate issuer recognition. December 2026 is the last verified month. Recalculate different tier periods separately.
+- **Pulse** applies the second-half 2026 mobile spend limit across months. In 2027, only subsequent eligible transactions after the CNY 3,000 monthly threshold count toward the separate bonus. The crossing transaction is excluded. Registration is by day. The 2026 dining offer does not carry over.
+- **AEON Purple** has separate dining, transport and AEON store limits. The local activity starting September 2026 extends through February 2027. The August–October cross-border registration does not carry over to November–December. The nearby group includes MOP and TWD. Other overseas spending has its own limit. Foreign physical fee reimbursement has a separate monthly registration and cap.
+- **Red** has separate designated and online limits for each posting month. Designated merchants take precedence. The July 15 Korean merchant revision is date sensitive. A transaction is displayed in its purchase month. If posting dates differ from purchase order, partial allocations within the same bucket follow purchase order.
+- **Chill World** combines eligible online, foreign and qualified merchant extras into one monthly limit. Physical purchases are aggregated before evaluating the monthly qualification.
+- **Mox** uses the selected mode and status for the imported period. Payroll eligibility ends in August 2026. The miles waiver is date limited. Split exports if the actual mode changed.
+- **MMPOWER** remains unmapped and disabled. Its optional registration and student exemption are separate. Four categories share a monthly limit.
 
-## Region classification
-
-- `CNY -> CN`
-- `HKD -> HK`
-- all other currencies -> `OVERSEAS`
-
-No address-based correction is performed in v0.1.2.
-
-## Account mapping
-
-- `AEON 7418` -> AEON Purple UnionPay
-- `HSBC 6287` -> HSBC Red
-- `HSBC 3789` -> HSBC Pulse
-- `Mox 4362` -> Mox Credit
-- `BOCHK 0111` -> BOCHK Go
-- `BOCHK 0035` -> BOCHK Chill World
-- MMPOWER is planned but disabled until its iCost account name is known.
-
-## User-specific payment assumptions
-
-- BOCHK Go + CN -> default Apple Pay / eligible UnionPay QR
-- BOCHK Go + HK -> default Apple Pay
-- HSBC Pulse + CN -> default Apple Pay
-- AEON Purple qualifying HK dining/transport -> default mobile payment for optimisation estimates
-
-These assumptions are intentional to keep CardMax simple and avoid additional manual tags.
-
-## Merchant normalisation
-
-Raw iCost merchant descriptions are first mapped to canonical merchant IDs using `config/merchant_aliases.json`. Reward matching operates on canonical IDs while the original description is retained for audit display.
-
-## Core reward behaviours
-
-### BOCHK Go
-
-- CN designated Go merchants such as confirmed `MEITUAN`: around 5% reward under the designated-merchant pool.
-- Other qualifying CN Apple Pay / UnionPay QR transactions: around 8% total reward.
-- HK Apple Pay: around 4% total reward.
-- CN and HK mobile-payment extra points share the relevant monthly bonus pool.
-
-### HSBC Pulse
-
-- CN Apple Pay default: 0.4% base + 2% = 2.4%.
-- CardMax shows a dedicated Pulse monthly-spend and estimated-reward card.
-- Registered Mainland spending offer: monthly qualifying HSBC Mainland spending target HK$1,200, calculated across qualifying HSBC cards.
-- Once the monthly target is met, qualifying Pulse Mainland dining receives an additional 3%, subject to the HK$80 monthly bonus cap.
-
-### AEON Purple UnionPay
-
-#### Hong Kong
-
-- Eligible local dining paid by mobile payment: up to 6% total points-equivalent reward.
-- Eligible local transport paid by mobile payment: up to 6% total points-equivalent reward.
-- Dining and transport are tracked as separate reward pools.
-- Each category has an extra-reward cap equivalent to approximately HK$100 per month.
-- With 0.4% base reward and 5.6% extra reward, the remaining high-reward spend is derived from the unused extra-reward cap.
-- Other HK spending falls back to the base reward estimate.
-
-#### Mainland / Macau / Taiwan
-
-- Registered Aug-Oct 2026 UnionPay promotion: up to 6% total points-equivalent reward.
-- Monthly extra-reward cap: approximately HK$100.
-- User model deducts the approximately 1% foreign-currency fee, so the high-reward band is displayed as about 5% net.
-
-#### Other foreign currency / overseas
-
-- Registered Aug-Oct 2026 UnionPay promotion: up to 6% total points-equivalent reward.
-- Monthly extra-reward cap: approximately HK$200.
-- User model deducts the approximately 1% foreign-currency fee, so the high-reward band is displayed as about 5% net.
-- Exact HKD progress cannot yet be calculated for currencies other than CNY/HKD because v0.1.2 does not invent an FX rate.
-
-### HSBC Red
-
-- Online spend: 4% on the first HK$10,000 per month, then 0.4% base.
-- Non-HKD transactions may incur approximately 1.95% foreign-currency fee; HKD-settled transactions do not.
-- HSBC Octopus top-up: 0.4%, not Red online 4%.
-- Japan designated merchants are maintained as a separate higher-reward rule.
-
-### BOCHK Chill World
-
-- Online / eligible overseas spend: 5% headline reward (0.4% base + 4.6% extra), subject to the shared extra cash-rebate cap.
-- Non-HKD foreign-currency spend deducts the applicable foreign-currency fee when estimating net return.
-
-### Mox Credit
-
-- Current role: overseas 0 FX + Asia Miles fallback after higher-return reward pools are exhausted.
-
-### MMPOWER
-
-- Planned for rule support but disabled until an actual iCost account mapping exists.
-
-## Data privacy
-
-- XLSX parsing occurs locally in the browser.
-- Real iCost files are not uploaded to GitHub by CardMax.
-- GitHub contains source code, reward rules, merchant aliases and anonymised tests only.
-
-## Rule maintenance
-
-Bank promotion parameters live in `config/rules.json` and should be reviewed monthly. Application code should not be rewritten merely because a bank changes a percentage, cap, promotion date or merchant list.
-
-## v0.1.2 known limitation
-
-CardMax does not invent FX rates. Exact HKD reward estimates are produced where an HKD-equivalent amount is safe under the configured rule. Overseas currencies can still be classified and recommended even when an exact HKD reward amount is unavailable.
+No unconfirmed renewal is inferred after a configured end date. A missing registration on a new campaign is treated as unknown and the associated extra is omitted. Re-import with complete settings after a change of device.

@@ -1,9 +1,11 @@
-const CACHE = 'cardmax-v0.1.3';
+const CACHE = 'cardmax-v0.2.0';
 const APP_ASSETS = [
   './',
   './index.html',
   './styles.css',
-  './src/app-v013.js',
+  './src/app-v020.js',
+  './src/ledger.js',
+  './src/rewards.js',
   './manifest.webmanifest',
   './config/cards.json',
   './config/merchant_aliases.json',
@@ -17,7 +19,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+    caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('cardmax-') && key !== CACHE).map(key => caches.delete(key))))
   );
   self.clients.claim();
 });
@@ -25,28 +27,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
-  if (url.pathname.includes('/config/')) {
-    event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(event.request, copy));
-          return response;
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
-
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        if (event.request.method === 'GET' && response.ok && url.origin === self.location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request))
+    fetch(event.request).then(async response => {
+      const cache = await caches.open(CACHE);
+      if (!response.ok) return (await cache.match(event.request)) || response;
+      await cache.put(event.request, response.clone()).catch(() => {});
+      return response;
+    }).catch(() => caches.match(event.request))
   );
 });

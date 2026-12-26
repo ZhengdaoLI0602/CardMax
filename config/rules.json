@@ -1,81 +1,113 @@
 {
-  "version": "2026-08-09.3",
+  "version": "2026-12-26.1",
   "profile": {
-    "ledger": "manhu budget",
     "ledgers": ["manhu budget", "dogi budget"],
-    "regionByCurrency": {"CNY":"CN","HKD":"HK","*":"OVERSEAS"},
+    "regionByCurrency": {"CNY":"CN", "HKD":"HK", "*":"OVERSEAS"},
     "defaultChannels": {
-      "bochk_go": {"CN":"AP_OR_UNIONPAY_QR","HK":"APPLE_PAY"},
+      "bochk_go": {"CN":"AP_OR_UNIONPAY_QR", "HK":"APPLE_PAY"},
       "hsbc_pulse": {"CN":"APPLE_PAY"},
       "aeon_purple": {"HK":"MOBILE_PAYMENT"}
+    },
+    "settings": {
+      "goQ4": "", "goFx": "", "goOpening": 0,
+      "aeonLocal": "", "aeonTravel": "", "aeonFx": "",
+      "diningFrom": "2026-07-01", "pulse2027": "", "pulseOpening": 0,
+      "world2026": 0, "world2027": 0,
+      "guruTier": "", "guruFrom": "", "guruUntil": "", "guruUsed": 0, "guruUnlocked": false,
+      "moxMode": "miles", "moxPlus": false, "moxPayroll": false,
+      "mmFrom": "", "mmStudent": true
     }
   },
   "cards": {
     "bochk_go": {
-      "CN": {
-        "designatedMerchants": {"merchants":["MEITUAN"],"grossRate":0.05,"monthlyRewardCapHKD":100,"priority":100,"label":"Go 指定商户 5%"},
-        "mobile": {"grossRate":0.08,"baseRate":0.004,"bonusEquivalentCapHKD":100,"bonusMultiplier":19,"priority":50,"label":"Go 内地 AP/云闪付约 8%"}
+      "baseRate": 0.004, "foreignFeeRate": 0.01, "postingDays":7,
+      "start": "2026-07-01", "end": "2026-12-31",
+      "designated": {
+        "merchants": ["MEITUAN","DIANPING","KEETA","DIDI","HSR_WK","WELLCOME","MARKET_PLACE","OLIVERS","3HREESIXTY"],
+        "grossRate": 0.05, "monthlyRewardCapHKD": 100
       },
-      "HK": {"mobile":{"grossRate":0.04,"baseRate":0.004,"bonusMultiplier":9,"label":"Go 香港 AP 约 4%"}}
+      "mobile": [
+        {"start":"2026-07-01","end":"2026-09-30","period":"month","CN":0.08,"HK":0.04,"extraCapHKD":100},
+        {"start":"2026-10-01","end":"2026-12-31","period":"quarter","registration":"goQ4","CN":0.08,"HK":0.04,"OVERSEAS":0.04,"extraCapHKD":300}
+      ],
+      "standardMobile": {"grossRate":0.012,"monthlyTotalCapHKD":100},
+      "overseasLocalThreshold":1500, "overseasRate":0.008,
+      "fxRebate":{"start":"2026-10-01","end":"2026-12-31","registration":"goFx"},
+      "sources": [
+        "https://www.bochk.com/dam/boccreditcard/gopmq126/tnc_tc.pdf",
+        "https://www.bochk.com/dam/boccreditcard/gocard/gocardoffer_EN.pdf",
+        "https://www.bochk.com/tc/creditcard/promotions/offers/gomerchants.html",
+        "https://www.bochk.com/dam/boccreditcard/gofx/tnc_tc.pdf"
+      ]
     },
     "hsbc_pulse": {
-      "CN": {
-        "applePay":{"grossRate":0.024,"label":"Pulse 内地 AP 2.4%"},
-        "mainlandMonthlyThreshold":{"amountHKD":1200,"registered":true,"label":"HSBC 内地月消费门槛"},
-        "diningBonus":{"extraRate":0.03,"monthlyRewardCapHKD":80,"registered":true,"label":"内地餐饮额外 3%"}
-      }
+      "baseRate":0.004,
+      "mobile2026":{"start":"2026-07-01","end":"2026-12-31","extraRate":0.02,"periodSpendCap":80000},
+      "mobile2027":{"start":"2027-01-01","end":"2027-12-31","registration":"pulse2027","thresholdCNY":3000,"extraRate":0.026,"monthlyRewardCapHKD":100,"postingDays":14},
+      "world":{"years":[2026,2027],"ratePerX":0.004,"annualSpendCapHKD":100000},
+      "dining":{"start":"2026-07-01","end":"2026-12-31","registration":"diningFrom","thresholdHKD":1200,"extraRate":0.03,"monthlyRewardCapHKD":80},
+      "travelGuru":{
+        "start":"2025-04-01","end":"2026-12-31",
+        "GO":{"extraRate":0.03,"tierCapHKD":500,"rollingMonths":3,"thresholdHKD":8000},
+        "GING":{"extraRate":0.04,"tierCapHKD":1200},
+        "GURU":{"extraRate":0.06,"tierCapHKD":2200}
+      },
+      "sources":[
+        "https://www.hsbc.com.hk/content/dam/hsbc/hk/docs/credit-cards/unionpay-dual-currency/diamond-card-terms-and-conditions.pdf",
+        "https://www.hsbc.com.hk/content/dam/hsbc/hk/tc/docs/credit-cards/diamond/special-reward-terms-and-conditions.pdf",
+        "https://www.redhotoffers.hsbc.com.hk/media/yofjyhtm/2026redhotspendingrewards_mainlandchina_tnc_tc.pdf",
+        "https://www.redhotoffers.hsbc.com.hk/tc/offer/red-hot-rewards-of-your-choice/",
+        "https://www.redhotoffers.hsbc.com.hk/media/hxxhniyo/terms-and-conditions-for-spending-requirements-and-offers-for-travel-guru-membership-programme_en_20260401_clean_v2.pdf"
+      ]
     },
     "aeon_purple": {
-      "baseRate": 0.004,
-      "HK": {
-        "diningMobile": {"grossRate":0.06,"baseRate":0.004,"extraRate":0.056,"monthlyExtraRewardCapHKD":100,"label":"AEON 本地餐饮手机支付最高 6%"},
-        "transportMobile": {"grossRate":0.06,"baseRate":0.004,"extraRate":0.056,"monthlyExtraRewardCapHKD":100,"label":"AEON 本地交通手机支付最高 6%"},
-        "other": {"grossRate":0.004,"label":"AEON 本地其他签账基本奖赏 0.4%"}
-      },
-      "CN": {
-        "general": {"grossRate":0.06,"baseRate":0.004,"extraRate":0.056,"monthlyExtraRewardCapHKD":100,"foreignFeeRate":0.01,"netRate":0.05,"label":"AEON 内地/澳门/台湾 6% gross / 约 5% net","promoStart":"2026-08-01","promoEnd":"2026-10-31","registered":true}
-      },
-      "OVERSEAS": {
-        "general": {"grossRate":0.06,"baseRate":0.004,"extraRate":0.056,"monthlyExtraRewardCapHKD":200,"foreignFeeRate":0.01,"netRate":0.05,"label":"AEON 其他外币/海外 6% gross / 约 5% net","promoStart":"2026-08-01","promoEnd":"2026-10-31","registered":true}
-      }
+      "baseRate":0.004, "foreignFeeRate":0.01,
+      "local":[
+        {"start":"2026-03-01","end":"2026-08-31"},
+        {"start":"2026-09-01","end":"2027-02-28","registration":"aeonLocal"}
+      ],
+      "HK":{"mobileRate":0.06,"physicalRate":0.02,"storeBaseRate":0.008,"monthlyExtraCapHKD":100},
+      "travel":[
+        {"start":"2026-08-01","end":"2026-10-31"},
+        {"start":"2026-11-01","end":"2026-12-31","registration":"aeonTravel"}
+      ],
+      "foreign":{"grossRate":0.06,"nearby":["CNY","MOP","TWD"],"nearbyCapHKD":100,"otherCapHKD":200},
+      "fxRebate":{"start":"2026-11-01","end":"2026-12-31","registration":"aeonFx","monthlyCapHKD":100},
+      "sources":[
+        "https://www.aeon.com.hk/tc/privilege/promotion_purplepremium.html",
+        "https://www.aeon.com.hk/tc/privilege/promotion_upi_0226.html",
+        "https://www.aeon.com.hk/tc/privilege/promotion-ftf-0826.html"
+      ]
     },
     "hsbc_red": {
-      "online": {
-        "grossRate": 0.04,
-        "baseRate": 0.004,
-        "extraRate": 0.036,
-        "monthlySpendCapHKD": 10000,
-        "monthlyExtraRewardCapHKD": 360,
-        "foreignFeeRate": 0.0195,
-        "hkdNonHongKongMerchantFeeRate": 0.01,
-        "label": "Red 网购 4%（首 HK$10,000）"
+      "start":"2026-07-01","end":"2026-12-31","baseRate":0.004,"foreignFeeRate":0.0195,"nonLocalHKDFee":0.01,
+      "online":{"grossRate":0.04,"monthlySpendCapHKD":10000},
+      "designated":{"grossRate":0.08,"monthlySpendCapHKD":1250,
+        "HK":["SUSHIRO","TAMJAI","BAKEHOUSE","DECATHLON","NAMCO","TAITO","SEPHORA","COSME","3COINS"],
+        "JP":["FAMILYMART","SUICA"],"KR":["TMONEY"],"koreaChange":"2026-07-15"
       },
-      "octopus":{"grossRate":0.004,"label":"HSBC 八达通增值 0.4%"},
-      "japanSpecial":{"merchants":["SUICA","FAMILYMART"],"grossRate":0.08,"monthlySpendCapHKD":1250,"label":"Red 日本指定商户 8%"}
+      "sources":["https://www.hsbc.com.hk/content/dam/hsbc/hk/tc/docs/credit-cards/reward-scheme-terms-and-conditions.pdf"]
     },
     "bochk_chill": {
-      "online":{"grossRate":0.05,"baseRate":0.004,"extraRate":0.046,"monthlyExtraRewardCapHKD":150,"foreignFeeRate":0.0195,"label":"Chill World 网上签账 5%"},
-      "overseas":{"grossRate":0.05,"baseRate":0.004,"extraRate":0.046,"monthlyExtraRewardCapHKD":150,"foreignFeeRate":0.0195,"label":"Chill World 海外签账 5%"}
+      "start":"2026-07-01","end":"2026-12-31","baseRate":0.004,"foreignFeeRate":0.0195,
+      "standardRate":0.05,"merchantRate":0.10,"physicalThresholdHKD":1500,"monthlyExtraCapHKD":150,
+      "digitalMerchants":["APPLE_MEDIA","APPLE_STORE","DISNEY_PLUS","GOOGLE_PLAY","JOOX","KKBOX","MOOV","NETFLIX","NINTENDO","PLAYSTATION","SPOTIFY","YOUTUBE"],
+      "merchants":["MCDONALDS","PACIFIC_COFFEE","STARBUCKS","NOC","ARABICA","FINEPRINT","DYSON","SAMSUNG","SONY","LOGITECH","RAZER","UNIQLO","GU","IKEA","LOGON","CINEMA","APPLE_MEDIA","APPLE_STORE","DISNEY_PLUS","GOOGLE_PLAY","JOOX","KKBOX","MOOV","NETFLIX","NINTENDO","PLAYSTATION","SPOTIFY","YOUTUBE"],
+      "sources":["https://www.bochk.com/dam/boccreditcard/chillcard/chill_tnc_TC.pdf","https://www.bochk.com/dam/boccreditcard/chillcard/chilll_merchant_banner_tc.jpg"]
     },
     "mox_credit": {
-      "OVERSEAS":{"foreignFeeRate":0,"reward":"Asia Miles","label":"Mox 0 FX + Asia Miles 后备"}
+      "payrollFrom":"2026-07-01","newCriteriaFrom":"2026-09-01","cashRate":0.01,"plusCashRate":0.02,"groceryRate":0.03,
+      "hkdPerMile":10,"plusHKDPerMile":5,"foreignFeeRate":0.0195,
+      "milesWaiver":{"start":"2026-01-01","end":"2026-12-31","settleBy":"2027-01-14"},
+      "sources":["https://mox.com/zh/features/mox-credit/","https://mox.com/static/0_Foreign_Currencies_and_Overseas_Merchant_Spending_Fees_Promotion_TnC.pdf"]
     },
     "mmpower": {
-      "student":true,
-      "taobao":{"grossRate":0.08,"extraRate":0.076,"label":"MMPOWER 淘宝 8%"},
-      "online":{"grossRate":0.05,"extraRate":0.046,"label":"MMPOWER 网上零售 5%"},
-      "overseasPhysical":{"grossRate":0.04,"extraRate":0.036,"foreignFeeRate":0.0195,"label":"MMPOWER 海外实体 4%"},
-      "sharedMonthlyExtraRewardCapHKD":500
+      "start":"2026-04-01","end":"2026-12-31","registration":"mmFrom","baseRate":0.004,
+      "thresholdHKD":3000,"monthlyExtraCapHKD":500,"designatedRate":0.08,"onlineRate":0.05,
+      "overseasRate":0.04,"foreignFeeRate":0.0195,"postingDays":15,
+      "designated":["AMAZON","GU","LULULEMON","TAOBAO","UNIQLO"],
+      "onlineEntertainment":["APPLE_MEDIA","DISNEY_PLUS","HBO_MAX","HMVOD","JOOX","KKBOX","MOOV","NETFLIX","SPOTIFY","VIU","YOUTUBE","HK_CINEMA","HK_TICKETS","HK_PARK"],
+      "sources":["https://www.hangseng.com/content/dam/hase/rwd/personal/cards/pdfs/everyday_tnc_tc.pdf"]
     }
-  },
-  "notes": [
-    "v0.1.3 uses user-confirmed default payment-channel assumptions for Go and Pulse.",
-    "CardMax includes credit-card transactions from both manhu budget and dogi budget.",
-    "HSBC Red online reward progress is tracked by the 3.6% extra RewardCash pool: HK$360 extra RC corresponds to the first HK$10,000 eligible online spend.",
-    "HSBC Red Visa/Mastercard non-HKD transactions use an estimated 1.95% foreign-currency transaction fee. HKD transactions made outside Hong Kong or with merchants not registered in Hong Kong may use a 1% reimbursement fee; CardMax applies this only when merchant location can be inferred with confidence.",
-    "AEON local dining and local transport are tracked as separate HK$100 monthly extra-reward pools under the registered Purple lifestyle promotion; mobile payment is the default optimisation assumption.",
-    "AEON Mainland/Macau/Taiwan and other overseas/foreign-currency promotions are tracked separately at HK$100 and HK$200 monthly extra-reward caps respectively for Aug-Oct 2026.",
-    "For non-HKD/CNY currencies, CardMax does not invent an FX rate; exact HKD progress remains unavailable until an HKD-equivalent conversion source is added.",
-    "Bank rules are configuration data and should be reviewed monthly before updating this file."
-  ]
+  }
 }
